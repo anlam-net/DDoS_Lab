@@ -162,7 +162,14 @@ def main():
         else:
             given = ask(it["question"])
         ok = given == it["answer"]
-        print(fill(("Correct. " if ok else "Incorrect. ") + (it["right"] if ok else it["wrong"])) + "\n")
+        if ok:
+            print(fill("Correct. " + it["right"]) + "\n")
+        else:                                                # name the correct option, then explain it
+            key = it["answer"]
+            correct = (f"{key}) {it['options'][LETTERS.index(key)]}" if it["type"] == "mc"
+                       else {"T": "T (true)", "F": "F (false)"}[key])
+            print(fill(f"Incorrect. The correct answer is {correct}."))
+            print(fill(it["wrong"]) + "\n")
         if not ok:
             wrong.add(it["id"])
         answers.append({"id": it["id"], "type": it["type"], "answer": given, "expected": it["answer"], "correct": ok,
