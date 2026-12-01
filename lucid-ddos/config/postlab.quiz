@@ -12,38 +12,62 @@
 #
 0, Preface,
 "Post-lab quiz: what the experiments and the live incident showed. For every question, type the letter of the one correct option, using your own results. Two short survey questions at the end are not graded; press Enter to skip the second one."
-1, MultipleChoice, "Why does training on raw (unnormalized) header values work badly?", B,
+1, MultipleChoice, "In the incident, many flagged flows had only 3 packets and ended with an RST before any data was sent. Which attack is this?", C,
+"SYN, SYN-ACK, RST: the TCP handshake is never completed, the pattern of a SYN flood.",
+"A flow of three packets (SYN, SYN-ACK, RST) never completes the TCP handshake, which is the pattern of a SYN flood (Section 10, hint).", "",
+"An HTTP flood", "A DNS reflection", "A SYN flood", "A UDP-Lag flood"
+2, MultipleChoice, "The other flagged flows had 12-13 packets, each with an HTTP request. What type of attack is this?", D,
+"An HTTP flood sends requests that look legitimate to exhaust the application itself.",
+"Flows that carry an HTTP request are part of an HTTP flood, an application-layer attack (Section 1.1 and Section 10, hint).", "",
+"A volumetric attack on the link", "A protocol attack on TCP state", "A reflection attack via DNS", "An application-layer attack"
+3, MultipleChoice, "In Step 2, 130,958 of the 153,710 samples were DDoS. What was done before the data was split?", A,
+"Balancing keeps as many DDoS as benign samples (45,504 in total), so the model cannot score well by always predicting the larger class.",
+"The two classes were balanced: only as many DDoS samples as benign ones were kept (45,504 samples), so the model cannot score well by always predicting the larger class (Step 2).", "",
+"DDoS samples were cut to the benign count", "Benign samples were copied until equal", "Extra DDoS samples were relabelled benign", "All samples were kept, as in real traffic"
+4, MultipleChoice, "In Step 5, about 80 % of the rows of the 100 x 11 sample matrices were zeros. Why?", B,
+"A flow with fewer than n = 100 packets is padded with rows of zeros, and most flows are short.",
+"Most flows are short: a flow with fewer than n = 100 packets is padded with rows of zeros up to the fixed size (Step 5).", "",
+"Most header fields of a packet are zero", "Most flows have fewer than 100 packets", "Normalization turned small values to 0", "Benign flows were replaced by zero rows"
+5, MultipleChoice, "In Experiment 4, how did the SYN threshold detector do against the distributed attack of 50 bots?", C,
+"An accuracy of about 50 % on a balanced test set and an F1 score of 0 mean that it flagged nothing.",
+"An accuracy of about 50 % and an F1 score of 0 mean that it flagged nothing: every bot stayed under the per-source threshold (Experiment 4).", "",
+"It flagged almost all attack flows", "It flagged about half of the attack flows", "It flagged none of the attack flows", "It flagged the benign users instead"
+6, MultipleChoice, "With one attacker address, the SYN rule still had a recall of only about 94 %. Why?", A,
+"Almost all flows it missed are the UDP attacks of the CIC-DDoS2019 sample, which send almost no SYN packets.",
+"Almost all flows it missed (131 of 139) are the UDP attacks of the CIC-DDoS2019 sample (DNS reflection, UDP-Lag), which send almost no SYN packets; it caught every SYN flood and HTTP flood of the lab network (Experiment 4).", "",
+"The UDP attacks send almost no SYN packets", "The HTTP floods send too few SYN packets", "Its threshold was tuned on the test split", "Busy benign users hid the attacker's SYNs"
+7, MultipleChoice, "Why is training on raw (unnormalized) header values unstable?", B,
 "Raw header values live on very different scales (feature dominance), which makes training unstable.",
 "Raw header values live on very different scales; the large ones dominate the gradients (feature dominance), as Experiment 1 shows.", "",
-"Raw header values are random numbers", "Large values like the ACK number dominate", "The CNN cannot process integer inputs", "Raw values reveal the labels to the model"
-2, MultipleChoice, "In Experiment 2, what happened to the model with the IP addresses (lucid_ids) when the attacker and client addresses were swapped (test_newaddr)?", D,
-"It had learned the addresses (shortcut learning), not the traffic.",
-"On test_newaddr its accuracy fell to about 40 %: the model had learned the addresses (shortcut learning), not the traffic.", "",
-"Its accuracy stayed at about 100 %", "Its accuracy rose with the new addresses", "It could not be evaluated on that split", "Its accuracy dropped to about 40 %"
-3, MultipleChoice, "In Experiment 3, how did n = 3 packets per flow compare with n = 100?", A,
+"Raw header values are random numbers", "Large values like the ACK number dominate", "The CNN cannot process integer input values", "Raw values show the labels to the model"
+8, MultipleChoice, "In Experiment 3, how did n = 3 packets per flow compare with n = 100?", D,
 "Three packets cut away the part of the flow that shows the attack.",
-"With n = 3 the accuracy was about 79 % against almost 100 % for n = 100: too few packets cut away the part of the flow that shows the attack.", "",
-"n = 3 was worse: about 79 % vs. 100 %", "Both reached almost the same accuracy", "n = 3 was better, as it needs less data", "n = 100 could not be trained on one CPU"
-4, MultipleChoice, "In Experiment 4, how did the SYN threshold detector do against the distributed attack of 50 bots?", C,
-"An accuracy of about 50 % on a balanced test set and an F1 score of 0 mean that it flagged nothing.",
-"An accuracy of about 50 % and an F1 score of 0 mean that it flagged nothing: every bot stayed under the per-source threshold.", "",
-"It flagged almost every attack flow", "It flagged about half of the attack flows", "It flagged none: no bot reached its limit", "It blocked the victim instead of the bots"
-5, MultipleChoice, "What does permutation importance measure?", B,
-"A feature whose shuffling hurts the accuracy is one the model relies on.",
-"Permutation importance shuffles one feature at a time and measures the drop in accuracy (Experiment 5).", "",
-"How often a feature occurs in the samples", "The accuracy lost when a feature is shuffled", "A feature's weight in the first convolution", "How long a feature takes to compute"
-6, MultipleChoice, "In Experiment 6, how did the model trained only on the CIC-DDoS2019 sample do on the lab network?", C,
+"With n = 3 the accuracy was about 79 % against almost 100 % for n = 100: too few packets cut away the part of the flow that shows the attack (Experiment 3).", "",
+"Both reached almost the same accuracy", "n = 3 was better, as it needs less data", "n = 100 could not be trained on one CPU", "n = 3 was worse: about 79 % vs. 100 %"
+9, MultipleChoice, "In Experiment 4, the attack was spread over 50 bot addresses. Why does this not change LUCID's decisions?", A,
+"LUCID judges every flow on its own and never sees addresses.",
+"LUCID judges every flow on its own and never sees addresses, so moving the attack flows to other addresses does not change any of its decisions (Experiment 4).", "",
+"It never sees the addresses of a flow", "It was retrained on the bot addresses", "Its threshold was lowered for the bots", "It flags every address it has not seen"
+10, MultipleChoice, "On the normal test split of Experiment 4, how did LUCID compare with the tuned SYN rule?", C,
+"LUCID reached about 100 % accuracy, the SYN rule about 97 %.",
+"LUCID reached about 100 % accuracy, the SYN rule about 97 %: the rule missed the UDP attacks of the CIC-DDoS2019 sample (Experiment 4).", "",
+"The rule was better: 100 % vs. 97 %", "Both reached the same accuracy of 97 %", "LUCID was better: 100 % vs. 97 %", "LUCID missed floods that the rule caught"
+11, MultipleChoice, "In Experiment 5, what did the model with addresses (lab_lucid_ids) rely on?", D,
+"Shuffling the source IP cost it about 38 accuracy points; no header feature mattered.",
+"Permutation importance shows that it relies only on the source IP (about 38 points, every header feature 0): the shortcut that failed on test_newaddr in Experiment 2 (Experiment 5).", "",
+"Mainly the TCP window size", "The packet length and time", "All of its features about equally", "Only the source IP address"
+12, MultipleChoice, "In Experiment 6, how did the model trained only on the CIC-DDoS2019 sample do on the lab network?", B,
 "Its recall on the lab network was 0 %; the flows it flagged were all benign.",
 "On the lab network its accuracy was about 43 % and its recall 0 %: it caught none of the attacks and flagged some benign flows instead (Experiment 6). A model must be validated on the network it protects.", "",
-"It detected the lab attacks reliably", "It matched its accuracy on its own test split", "It caught none of the lab network's attacks", "It flagged every lab flow as an attack"
-7, MultipleChoice, "The 95 % confidence intervals of two runs overlap. What can you conclude?", D,
-"Overlapping intervals mean the difference may be due to the particular test samples.",
-"When the intervals overlap, the difference between the two runs may come from the particular test samples, so it cannot be claimed from the intervals alone.", "",
-"The run with the higher value is better", "The two runs perform equally well", "The two runs used different test samples", "The difference may be due to the samples"
-8, MultipleChoice, "What was blocked in the live test of the post-lab?", A,
+"It detected the lab attacks reliably", "It caught none of the lab network's attacks", "It matched its accuracy on its own test split", "It flagged every lab flow as an attack"
+13, MultipleChoice, "What was blocked in the live test of the post-lab?", A,
 "Each attacker was blocked with an iptables rule after three of its flows had been flagged, a few seconds after its first flow.",
-"Only the two attacker addresses were blocked with iptables rules; the legitimate client kept its access, which is what a good detector should achieve.", "",
+"Only the two attacker addresses were blocked with iptables rules; the legitimate client kept its access, which is what a good detector should achieve (Section 9).", "",
 "Only the two attacker addresses", "All three addresses, the client too", "Nothing: the detector only raised alerts", "Only the attacker that started first"
-9, Survey, "How difficult was the lab for you? (not graded)", "",
+14, MultipleChoice, "In the live test, about how long after its first attack flow was each attacker blocked?", C,
+"After three alerts (--min-alerts 3), with the open window classified again every 5 seconds.",
+"Each attacker was blocked about 5 seconds after its first attack flow: after three alerts (--min-alerts 3), with the open window classified again every 5 seconds (Section 9; see the post-incident report).", "",
+"About 70 seconds", "About 100 seconds", "About 5 seconds", "About 150 seconds"
+15, Survey, "How difficult was the lab for you? (not graded)", "",
 "Easy", "About right", "Difficult"
-10, Survey, "What would you improve in this lab? (not graded; press Enter to skip)", ""
+16, Survey, "What would you improve in this lab? (not graded; press Enter to skip)", ""

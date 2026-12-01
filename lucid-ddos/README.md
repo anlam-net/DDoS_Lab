@@ -268,7 +268,7 @@ typed line starts with it; a lab script started inside a loop, after `;`, with `
 
 | Goal | Source |
 | --- | --- |
-| `prelab_quiz`, `postlab_quiz` | Correct answers in the first attempt of `quiz.py prelab` (11 questions) / `quiz.py postlab` (8) |
+| `prelab_quiz`, `postlab_quiz` | Correct answers in the first attempt of `quiz.py prelab` (14 questions) / `quiz.py postlab` (14) |
 | `lab_minutes`, `dataset_min`, `results_min`, `training_min` | Minutes from opening the lab to its end, to the end of Steps 1-5, to all runs matching the reference; minutes of all trainings (`results/gradelab/*.txt`, one line per minute, written by `progress.py`) |
 | `window_check` … `shape_check` | `check.py` stdout contains "`<stage> stage - 100 % of the rules pass (lab sheet)`": the folder of the lab sheet (`work/01_window` … `work/05_shape_global_lucid`) made with the settings of the lab sheet; a check of another folder is not counted, and a lab-sheet folder made with other settings (e.g. `-n 10`) gets a warning that names the wrong option |
 | `baseline_match` | Steps 6–8: the run `global` matches the reference |
@@ -332,7 +332,7 @@ terminal reads the same files with the same rules and is the graded path: its fi
 `prelab_quiz` / `postlab_quiz` columns of `gradelab`, the checkpoints and the time record. To change a
 quiz, edit `config/<quiz>.quiz` and copy it to `server/quiz/`; the static checks require both to be
 identical, every graded question to have both responses and an answer among its options, unique IDs,
-no blank lines (the module stops at one) and 11 / 8 graded questions (the counts in `goals.config` and
+no blank lines (the module stops at one) and 14 / 14 graded questions (the counts in `goals.config` and
 the manuals).
 
 ## labedit

@@ -97,7 +97,7 @@ checks += [("live detection timed", any(r["script"] == "10_detect_block.py" for 
            ("incident checkpoint passed", "passed" in cp.get("incident", {})),
            ("end of the lab set by the report", "lab_finish" in rec),
            ("gradelab files match the record", gradelab_ok(rec)),
-           ("post-lab quiz graded 8 of 8", open(sys.argv[1].replace("incident_report.txt", "quiz_postlab.txt")).read().count("- RIGHT") == 8)]
+           ("post-lab quiz graded 14 of 14", open(sys.argv[1].replace("incident_report.txt", "quiz_postlab.txt")).read().count("- RIGHT") == 14)]
 for name, ok in checks[-5:]:
     print(("PASS  " if ok else "FAIL  ") + name)
 sys.exit(0 if all(ok for _, ok in checks) else 1)
