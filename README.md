@@ -46,20 +46,20 @@ Students, in the `labtainer-student` terminal of a Labtainer VM:
 
 ```bash
 imodule https://github.com/anlam-net/DDoS_Lab/releases/download/imodule/imodule.tar   # once
-~/labtainer/trunk/labs/lucid-ddos/bin/pull_images.sh   # the container images, from Docker Hub
 labtainer lucid-ddos
 ```
 
-The images are in one Docker Hub repository, `anlamnetlab/r2e-cyb-lab`, but Labtainer pulls a
-lab's images only as `<REGISTRY>/lucid-ddos.<container>.student`. `pull_images.sh` downloads them
-and gives them that name (`REGISTRY anlamnetlab` in `config/start.config`); Labtainer then uses
-the local images. It does not refresh them by itself: after a new version was published, students
-get it with:
+As with every Labtainer lab, `labtainer lucid-ddos` downloads the container images on the first start
+from the Docker Hub registry named in `config/start.config` (`REGISTRY anlamnetlab`), i.e. the
+repositories `anlamnetlab/lucid-ddos.<container>.student`. Labtainer keeps using local images; after a
+new version was published, students get it with Labtainer's `removelab.py`, which deletes the lab's
+containers and images so that the next start pulls the new ones (`-r` also drops Labtainer's cached
+copy of `start.config`):
 
 ```bash
-stoplab lucid-ddos
-~/labtainer/trunk/labs/lucid-ddos/bin/pull_images.sh
-labtainer -r lucid-ddos        # -r: start from fresh containers
+stoplab lucid-ddos             # saves the work in ~/labtainer_xfer/lucid-ddos
+removelab.py lucid-ddos        # deletes the containers (the lab work) and the images of the lab
+labtainer -r lucid-ddos
 ```
 
 Instructors put the submitted archives (`<student>.lucid-ddos.lab`) in `~/labtainer_xfer/lucid-ddos` and run,
@@ -89,9 +89,6 @@ tools/check_lab.sh             # whole pipeline on 1 CPU: stage checks, determin
 tools/lab_sheet.sh             # every command of the manual on 1 CPU; all 23 runs must match the reference results
 tools/train_default_model.sh   # model for the post-lab test
 tools/postlab_live.sh          # post-lab: detection, blocking and report checks
-tools/build_labtainer_images.sh   # the four Labtainer images, built as Labtainer builds them
-tools/smoke_labtainer_images.sh   # checks their contents
-tools/publish_images.sh <user>    # pushes them to Docker Hub (CI does this on main)
 tools/time_report.py <folder>     # instructor: times, checkpoints and quiz scores of all submissions -> CSV,
                                   #   cross-checked against Labtainer's own capture (column verified)
 tools/build_lab_dataset.sh     # downloads the CIC-DDoS2019 sample, re-records the lab network (about 20 minutes)
@@ -100,19 +97,35 @@ tools/build_lab_dataset.sh     # downloads the CIC-DDoS2019 sample, re-records t
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push and pull request: static checks, the lab pipeline,
-the whole lab sheet against the reference results (and the CPU it ran on), the post-lab, and the
-Labtainer image build with content checks. On `main`, once everything passed,
-it publishes the images to Docker Hub as `anlamnetlab/r2e-cyb-lab:lucid-ddos.<container>`
-(and `:lucid-ddos.<container>-<commit>`), and the imodule to the GitHub release `imodule`.
+the whole lab sheet against the reference results (and the CPU it ran on) and the post-lab. It does
+not build or publish the Labtainer images or the imodule; they are published with Labtainer's own
+tools (next section).
 
-Like Labtainer's own `distrib/relabel.sh`, every image carries the label
-`base=labtainers/labtainer.network3.<id>` (Labtainer refuses a pulled image without it). The id is the base image's config digest, read from Docker Hub by
-`tools/base_image_id.py`, so it matches `docker images -q` on the Labtainer VM whatever Docker
-version builds the images.
+## Publishing a new version
 
-Publishing the images needs the repository variable `DOCKERHUB_USERNAME` and the secret
-`DOCKERHUB_TOKEN` of a Docker Hub user with write access to `anlamnetlab/r2e-cyb-lab`.
-The tools use `docker --context default`.
+The lab is published as the Labtainer Lab Designer User Guide describes it (sections 9 and 10.5.2,
+"Create a new lab"), with Labtainer's own tools, from a Labtainer VM with the designer tools
+(`update-designer.sh`), by a Docker Hub user with write access to the four repositories
+`anlamnetlab/lucid-ddos.server.student`, `.attacker1.student`, `.attacker2.student` and
+`.client.student`:
+
+```bash
+# once: the labs directory of the VM becomes a git repository of its own (create-imodules.sh
+# packs the labs tracked in it)
+cd $LABTAINER_DIR/labs && git init
+# every version: copy the lab in (tools/push_to_vm.sh from this repository), clean and commit it
+cd $LABTAINER_DIR/labs/lucid-ddos && cleanlab4svn.py
+cd $LABTAINER_DIR/labs && git add lucid-ddos && git commit -m "lucid-ddos <version>"
+# build the images and push them to the registry of config/start.config (REGISTRY anlamnetlab):
+# <REGISTRY>/lucid-ddos.<container>.student, tags latest and base_image<id>
+cd $LABTAINER_DIR/distrib && ./publish.py -d -l lucid-ddos
+# the imodule (config/, instr_config/, docs/ of the lab): $LABTAINER_DIR/imodule.tar
+create-imodules.sh
+```
+
+Then upload `$LABTAINER_DIR/imodule.tar` to the GitHub release `imodule` of this repository (the URL
+students give to `imodule`). Use `-d`: the lab names its registry in `start.config`, and Labtainer's test
+registry (Lab Designer User Guide, section 9.2) applies only to labs without a `REGISTRY` entry.
 
 ## License
 

@@ -6,10 +6,10 @@ parameters. Training and evaluation run single-threaded with seed 42 and determi
 
 This folder is a standard Labtainer lab. Students add it once with
 `imodule https://github.com/anlam-net/DDoS_Lab/releases/download/imodule/imodule.tar`
-(built by `../tools/build_imodule.sh`, published by CI), get the images with `bin/pull_images.sh`
-(from the Docker Hub repository `anlamnetlab/r2e-cyb-lab`, published by CI, named locally as
-Labtainer expects them with `REGISTRY anlamnetlab` of `config/start.config`) and start it with
-`labtainer lucid-ddos`.
+(made by Labtainer's `create-imodules.sh`) and start it with `labtainer lucid-ddos`, which pulls the
+images on the first start from the registry of `config/start.config` (`REGISTRY anlamnetlab`:
+`anlamnetlab/lucid-ddos.<container>.student`, published with Labtainer's `distrib/publish.py`; see
+"Publishing a new version" in `../README.md`).
 To work on the lab, copy it into a Labtainer VM with `../tools/push_to_vm.sh` and build it there with
 `rebuild lucid-ddos` (or labedit: Run → Build and run).
 
@@ -23,7 +23,6 @@ To work on the lab, copy it into a Labtainer VM with `../tools/push_to_vm.sh` an
 | `server/_bin/` | `fixlocal.sh` (runs once when the lab is opened: records the start time), `prestop` (runs on `checkwork` and `stoplab`: the progress table) |
 | `server/home_tar/data/` | The lab dataset: `cic_ddos2019_sample.pcap.gz` (the CIC-DDoS2019 sample of the LUCID authors, 7 MB) and `lab_traffic.pcap.gz` (recorded on the lab network, 44 MB compressed, 947 MB uncompressed), with `README.txt` (source, citation) and `LICENSE-lucid-ddos.txt`. tshark reads the files directly. Kept in `home_tar/` so they are not collected as a student artifact |
 | `instr_config/` | Automatic assessment (`gradelab` for the instructor, `checkwork` for the student) |
-| `bin/pull_images.sh` | Runs on the Labtainer VM: pulls the images from `anlamnetlab/r2e-cyb-lab` and names them `anlamnetlab/lucid-ddos.<container>.student` for Labtainer (part of the imodule) |
 | `config/prelab.quiz`, `config/postlab.quiz` | The pre-lab and post-lab quizzes (Labtainer quiz format; `server/quiz/` holds identical copies) |
 | `docs/` | Student manual `lucid-ddos.pdf` (built from the LaTeX source of the manual) and `read_first.txt`, which Labtainer shows when the lab starts, with a link to the manual |
 
@@ -294,7 +293,7 @@ scripts write through `progress.py`:
 | `lab_finish`, `lab_minutes` | The first completion of `11_incident_report.py`, the last script of the lab. The end is triggered by the last script, not by `stoplab`, which may come much later |
 | `checkpoints` | Each checkpoint: the first time it was passed (`passed`, `minutes` after `lab_start`), `attempts` and `last_score`. Written by `check.py`, `08_evaluate.py`, `09_plot.py`, `15_explain.py`, `11_incident_report.py`, `quiz.py` |
 | `training`, `inference` | Start, end and seconds of every `06_train.py` and of every `07_infer.py` / `10_detect_block.py` run, with model and data |
-| `environment`, `environment_changes` | With the first entry: the lab version (`.local/lab_version.txt`, the commit `build_labtainer_images.sh` built the images from; `local build` otherwise), a fingerprint of the lab scripts and quizzes (`lab_files`), the processor, the number of CPUs of the VM (NUM_CPUS limits the container further, as a time quota), the memory, AVX2/AVX-512, Python and PyTorch. Every later difference (e.g. more CPUs for the VM, changed scripts) is added to `environment_changes` with its time. Times depend on the computer, and records of different lab versions are not comparable |
+| `environment`, `environment_changes` | With the first entry: the lab version (`.local/lab_version.txt` if the image has one; `local build` for images built by Labtainer, whose version the `lab_files` fingerprint identifies), a fingerprint of the lab scripts and quizzes (`lab_files`), the processor, the number of CPUs of the VM (NUM_CPUS limits the container further, as a time quota), the memory, AVX2/AVX-512, Python and PyTorch. Every later difference (e.g. more CPUs for the VM, changed scripts) is added to `environment_changes` with its time. Times depend on the computer, and records of different lab versions are not comparable |
 
 Labtainer's report shows only `Y`/`N` and whole numbers: `progress.py` therefore also writes the four
 times above as files of one line per minute, which `results.config` counts (`LINE_COUNT`). All times
@@ -364,5 +363,3 @@ The lab opens in labedit (File → Open Lab → `labs/lucid-ddos`):
   both attackers and only they are blocked, recall >= 90 %, FPR <= 5 %, the live detection timed, the
   incident checkpoint passed, the end of the lab recorded, and the post-lab quiz graded. The SSH
   hand-over of step 0 is exercised in Labtainer, not here.
-- `build_labtainer_images.sh` + `smoke_labtainer_images.sh`: builds the four images the way Labtainer
-  does and checks their contents; on `main` CI then publishes them with `publish_images.sh`.
